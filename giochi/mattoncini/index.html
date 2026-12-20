@@ -1,0 +1,24 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="style.css"><title>Mattoncini</title></head><body>
+<div id="hud"></div><div id="msg">Spazio o clic per lanciare</div><canvas id="c" width="800" height="600"></canvas>
+<script>
+const c=document.getElementById('c'),x=c.getContext('2d'),W=c.width,H=c.height;let pad={x:W/2,w:110},b,bricks,lives,pts,lvl=1,stuck,keys={};
+function fit(){const s=Math.min((innerWidth-20)/W,(innerHeight-60)/H);c.style.width=W*s+'px';c.style.height=H*s+'px';c.style.marginTop='44px'}addEventListener('resize',fit);fit();
+function build(){bricks=[];for(let r=0;r<5+Math.min(lvl,4);r++)for(let q=0;q<10;q++)bricks.push({x:20+q*76,y:60+r*28,hp:r<2&&lvl>1?2:1})}
+function newBall(){stuck=true;b={x:pad.x,y:H-50,vx:0,vy:0}}
+function start(){lives=3;pts=0;lvl=1;build();newBall()}start();
+function launch(){if(stuck){stuck=false;const s=5+lvl;b.vx=s*(Math.random()-.5);b.vy=-s;msg('')}}
+function msg(t){document.getElementById('msg').textContent=t}
+c.addEventListener('mousemove',e=>{const r=c.getBoundingClientRect();pad.x=(e.clientX-r.left)*W/r.width});addEventListener('click',launch);
+addEventListener('keydown',e=>{keys[e.key]=1;if(e.key==' ')launch()});addEventListener('keyup',e=>keys[e.key]=0);
+function upd(){if(keys.ArrowLeft)pad.x-=9;if(keys.ArrowRight)pad.x+=9;pad.x=Math.max(pad.w/2,Math.min(W-pad.w/2,pad.x));
+ if(stuck){b.x=pad.x;b.y=H-50;return}b.x+=b.vx;b.y+=b.vy;if(b.x<8||b.x>W-8)b.vx*=-1;if(b.y<8)b.vy=Math.abs(b.vy);
+ if(b.y>H-46&&b.y<H-30&&Math.abs(b.x-pad.x)<pad.w/2+8){b.vy=-Math.abs(b.vy);b.vx=(b.x-pad.x)/pad.w*10}
+ if(b.y>H+10){lives--;if(lives<=0){msg('Game over! Punti '+pts+' - spazio per ricominciare');start()}else newBall()}
+ for(const k of bricks)if(k.hp>0&&b.x>k.x-8&&b.x<k.x+72&&b.y>k.y-8&&b.y<k.y+22){k.hp--;b.vy*=-1;pts+=10;break}
+ if(bricks.every(k=>k.hp<=0)){lvl++;build();newBall();msg('Livello '+lvl+'!')}
+ document.getElementById('hud').textContent='Punti '+pts+'   Vite '+lives+'   Livello '+lvl}
+function draw(){x.fillStyle='#0a1222';x.fillRect(0,0,W,H);x.shadowColor='#1e90ff';x.shadowBlur=12;
+ for(const k of bricks)if(k.hp>0){x.fillStyle=k.hp>1?'#ffffff':`hsl(${(k.y-60)/28*45%360},85%,58%)`;x.fillRect(k.x,k.y,72,22)}
+ x.fillStyle='#06b6d4';x.fillRect(pad.x-pad.w/2,H-40,pad.w,12);x.beginPath();x.arc(b.x,b.y,8,0,7);x.fillStyle='#fbbf24';x.fill();x.shadowBlur=0}
+(function loop(){upd();draw();requestAnimationFrame(loop)})();
+</script></body></html>

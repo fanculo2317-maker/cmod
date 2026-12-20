@@ -1,0 +1,18 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="style.css"><title>Volo Cubo</title></head><body>
+<div id="hud"></div><div id="msg">Spazio o clic per volare</div><canvas id="c" width="480" height="640"></canvas>
+<script>
+const c=document.getElementById('c'),x=c.getContext('2d'),W=c.width,H=c.height;let y,v,pipes,pts,run,dead,best=+localStorage.best||0,t=0;
+function fit(){const s=Math.min((innerWidth-20)/W,(innerHeight-60)/H);c.style.width=W*s+'px';c.style.height=H*s+'px';c.style.marginTop='44px'}addEventListener('resize',fit);fit();
+function reset(){y=H/2;v=0;pipes=[];pts=0;run=false;dead=false}reset();
+function jump(){if(dead){reset();return}if(!run){run=true;document.getElementById('msg').textContent=''}v=-7.5}
+addEventListener('keydown',e=>{if(e.key==' '||e.key=='ArrowUp'||e.key=='w')jump()});addEventListener('mousedown',jump);
+function upd(){t++;if(!run||dead)return;v+=.42;y+=v;if(t%95==0){const g=170,top=60+Math.random()*(H-g-120);pipes.push({x:W,top,g,p:false})}
+ for(const p of pipes){p.x-=3;if(!p.p&&p.x+60<100){p.p=true;pts++}if(100+16>p.x&&100-16<p.x+60&&(y-16<p.top||y+16>p.top+p.g))die()}
+ pipes=pipes.filter(p=>p.x>-70);if(y>H-16||y<0)die()}
+function die(){dead=true;if(pts>best){best=pts;localStorage.best=best}document.getElementById('msg').textContent='Punti '+pts+' - premi per riprovare'}
+function draw(){x.fillStyle='#0a1222';x.fillRect(0,0,W,H);for(let i=0;i<40;i++){x.fillStyle='#1e3a66';x.fillRect((i*97-t*.5)%W+W*(((i*97-t*.5)%W)<0),(i*53)%H,2,2)}
+ x.shadowColor='#1e90ff';x.shadowBlur=14;for(const p of pipes){const hc=`hsl(${(p.top*3)%360},75%,55%)`;x.shadowColor=hc;x.fillStyle=hc;x.fillRect(p.x,0,60,p.top);x.fillRect(p.x,p.top+p.g,60,H)}
+ x.save();x.translate(100,y);x.rotate(Math.max(-.5,Math.min(1,v/10)));x.shadowColor='#f59e0b';x.fillStyle='#fbbf24';x.fillRect(-16,-16,32,32);x.fillStyle='#0a1222';x.fillRect(4,-8,6,6);x.restore();x.shadowBlur=0;
+ document.getElementById('hud').textContent='Punti '+pts+'   Record '+best}
+(function loop(){upd();draw();requestAnimationFrame(loop)})();
+</script></body></html>

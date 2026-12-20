@@ -1,0 +1,37 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Cmod</title><link rel="icon" href="logo.png"><link rel="stylesheet" href="sito.css"></head><body class="play">
+<div class="bar"><a id="back" href="index.html">←</a><b id="name">Cmod</b><button id="fs">⛶</button><button id="tp">🎮</button><a class="dl2" id="dl" target="_blank" rel="noopener"></a></div>
+<iframe id="game" allow="fullscreen; autoplay" sandbox="allow-scripts allow-same-origin allow-pointer-lock"></iframe>
+<div class="pad" id="dpad"><button class="u" data-k="ArrowUp">▲</button><button class="l" data-k="ArrowLeft">◀</button><button class="r" data-k="ArrowRight">▶</button><button class="d" data-k="ArrowDown">▼</button></div>
+<div class="pad" id="abtn"><button data-k=" ">A</button><button data-k="Enter">B</button></div>
+<script src="testi.js"></script><script>
+// Si gioca dentro una finestra chiusa (iframe): qui non si può pubblicare niente.
+const q = new URLSearchParams(location.search), dir = (q.get('g') || '').replace(/[^a-z0-9-]/gi, '');
+const frame = document.getElementById('game');
+document.getElementById('back').textContent = '← ' + st(6); document.getElementById('back').href = 'index.html?lang=' + LANG;
+document.getElementById('fs').title = st(7); document.getElementById('tp').title = st(8);
+document.getElementById('dl').textContent = st(2); document.getElementById('dl').href = DOWNLOAD;
+fetch('giochi.json').then(r => r.json()).then(list => {
+  const g = list.find(x => x.dir === dir) || list[0];
+  document.getElementById('name').textContent = g.name; document.title = g.name + ' - Cmod';
+  frame.src = 'giochi/' + g.dir + '/' + g.entry;
+});
+// Comandi touch per telefoni e tablet: mandano i tasti al gioco
+const touch = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
+if (touch) document.body.classList.add('touch');
+document.getElementById('tp').onclick = () => { document.body.classList.toggle('touch', true); document.body.classList.toggle('nopad'); };
+const CODES = { ArrowUp: ['ArrowUp', 38], ArrowDown: ['ArrowDown', 40], ArrowLeft: ['ArrowLeft', 37], ArrowRight: ['ArrowRight', 39], ' ': ['Space', 32], Enter: ['Enter', 13] };
+function send(type, key) {
+  const w = frame.contentWindow; if (!w) return;
+  const [code, keyCode] = CODES[key];
+  const ev = new w.KeyboardEvent(type, { key, code, keyCode, which: keyCode, bubbles: true, cancelable: true });
+  (w.document.activeElement || w.document.body || w.document).dispatchEvent(ev);
+}
+document.querySelectorAll('.pad button').forEach(b => {
+  const down = (e) => { e.preventDefault(); b.classList.add('on'); send('keydown', b.dataset.k); };
+  const up = (e) => { e.preventDefault(); if (!b.classList.contains('on')) return; b.classList.remove('on'); send('keyup', b.dataset.k); };
+  b.addEventListener('pointerdown', down); b.addEventListener('pointerup', up); b.addEventListener('pointerleave', up); b.addEventListener('pointercancel', up);
+});
+document.getElementById('fs').onclick = () => { const el = document.documentElement; (document.fullscreenElement ? document.exitFullscreen() : (el.requestFullscreen || el.webkitRequestFullscreen).call(el)).catch?.(() => {}); };
+frame.addEventListener('load', () => frame.focus());
+</script></body></html>

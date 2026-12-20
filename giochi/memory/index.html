@@ -1,0 +1,17 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="style.css"><title>Memory</title>
+<style>#g{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;width:min(90vw,80vh);margin:60px auto 0}
+.k{aspect-ratio:1;border:2px solid #1e90ff;border-radius:12px;background:#0d1a33;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:transform .25s;box-shadow:0 0 12px #1e90ff44}
+.k svg{width:60%;height:60%;opacity:0;transition:opacity .2s}.k.o{background:#132a52;transform:rotateY(180deg)}.k.o svg{opacity:1}.k.f{border-color:#fff;box-shadow:0 0 18px #fff8}</style></head><body>
+<div id="hud">Mosse: 0</div><div id="msg"></div><div id="g"></div>
+<script>
+const P=['M50 10 L90 90 L10 90Z','M15 15H85V85H15Z','M50 8A42 42 0 1 1 49.9 8Z','M50 5L61 38H95L67 58L78 92L50 71L22 92L33 58L5 38H39Z','M50 10L90 50L50 90L10 50Z','M20 10H80L95 50L80 90H20L5 50Z','M10 40H40V10H60V40H90V60H60V90H40V60H10Z','M50 90C10 60 5 30 28 18C40 12 50 24 50 30C50 24 60 12 72 18C95 30 90 60 50 90Z'];
+const C=['#1e7ff0','#8b5cf6','#ec4899','#f59e0b','#10b981','#06b6d4','#ef4444','#eab308'];let cards,open=[],moves=0,lock=false;
+function start(){cards=[...P.keys(),...P.keys()].sort(()=>Math.random()-.5);moves=0;const g=document.getElementById('g');g.innerHTML='';
+ cards.forEach((v,i)=>{const d=document.createElement('div');d.className='k';d.innerHTML='<svg viewBox="0 0 100 100"><path d="'+P[v]+'" fill="'+C[v]+'" stroke="#fff" stroke-width="3"/></svg>';d.onclick=()=>flip(d,v);g.appendChild(d)});hud()}
+function hud(){document.getElementById('hud').textContent='Mosse: '+moves}
+function flip(d,v){if(lock||d.classList.contains('o'))return;d.classList.add('o');open.push([d,v]);
+ if(open.length==2){moves++;hud();const[[a,va],[b,vb]]=open;open=[];
+  if(va==vb){a.classList.add('f');b.classList.add('f');if(document.querySelectorAll('.f').length==16){document.getElementById('msg').textContent='Bravo! '+moves+' mosse';setTimeout(()=>{document.getElementById('msg').textContent='';start()},2500)}}
+  else{lock=true;setTimeout(()=>{a.classList.remove('o');b.classList.remove('o');lock=false},800)}}}
+start();
+</script></body></html>

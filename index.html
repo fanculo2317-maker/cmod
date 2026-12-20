@@ -1,0 +1,21 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cmod - gioca online</title><meta name="description" content="Cmod: il gioco open source fatto di mod. Gioca subito da qualsiasi dispositivo.">
+<link rel="icon" href="logo.png"><link rel="stylesheet" href="sito.css"></head><body>
+<header><img src="logo.png" alt="Cmod"><h1 id="sub"></h1>
+<a class="dl" id="dl" href="#"><span id="dlt"></span><small id="dls"></small></a>
+<div class="note"><b id="only"></b> <span id="why"></span></div></header>
+<h2 id="gt"></h2><div class="grid" id="list"></div>
+<footer><b>admin_2D</b> · <span id="free"></span><div class="langs" id="langs"></div></footer>
+<script src="testi.js"></script><script>
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+document.getElementById('sub').textContent = st(0);
+document.getElementById('dlt').textContent = st(2); document.getElementById('dls').textContent = st(3);
+document.getElementById('dl').href = DOWNLOAD; document.getElementById('dl').target = '_blank'; document.getElementById('dl').rel = 'noopener';
+document.getElementById('only').textContent = st(4); document.getElementById('why').textContent = st(9);
+document.getElementById('gt').textContent = st(5); document.getElementById('free').textContent = st(10);
+document.getElementById('langs').innerHTML = Object.keys(SITE_T).map(l => `<a href="?lang=${l}">${l.toUpperCase()}</a>`).join('');
+fetch('giochi.json').then(r => r.json()).then(list => {
+  document.getElementById('list').innerHTML = list.map(g => `<div class="card"><h3>${esc(g.name)}</h3><p>${esc((g.desc && g.desc[LANG]) || g.description)}</p>
+    <a class="play" href="gioca.html?g=${encodeURIComponent(g.dir)}&lang=${LANG}">▶ ${esc(st(1))}</a></div>`).join('');
+});
+</script></body></html>

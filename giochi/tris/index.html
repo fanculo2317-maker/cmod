@@ -1,0 +1,30 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="style.css"><title>Tris</title>
+<style>#b{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:min(80vw,62vh);margin:70px auto 16px}
+.c{aspect-ratio:1;border:2px solid #8b5cf6;border-radius:14px;background:#f5f8fd;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.c:hover{background:#e6f0ff}.c svg{width:70%;height:70%}.w{background:linear-gradient(135deg,#fde68a,#fbcfe8)!important}
+#bar{text-align:center}button{padding:10px 18px;margin:4px;border:2px solid #1e7ff0;border-radius:10px;background:#fff;color:#1e7ff0;font-weight:700;font-size:15px;cursor:pointer}
+button.on{background:#1e7ff0;color:#fff}#score{font-size:18px;margin-top:8px;color:#1567c9;font-weight:700}</style></head><body>
+<div id="hud">Tris</div><div id="b"></div>
+<div id="bar"><button id="cpu" class="on">Contro il computer</button><button id="duo">2 giocatori</button><button id="new">Nuova partita</button><div id="score"></div></div>
+<script>
+const X='<svg viewBox="0 0 10 10"><path d="M2 2L8 8M8 2L2 8" stroke="#1e7ff0" stroke-width="1.4" stroke-linecap="round"/></svg>',
+O='<svg viewBox="0 0 10 10"><circle cx="5" cy="5" r="3.2" fill="none" stroke="#ec4899" stroke-width="1.3"/></svg>';
+const L=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+let g,turn,over,vsCpu=true,sc={X:0,O:0,P:0};
+const win=b=>{for(const l of L)if(b[l[0]]&&b[l[0]]==b[l[1]]&&b[l[1]]==b[l[2]])return l;return null};
+function mm(b,p){const w=win(b);if(w)return b[w[0]]=='O'?10:-10;if(b.every(Boolean))return 0;let best=p=='O'?-99:99;
+ for(let i=0;i<9;i++)if(!b[i]){b[i]=p;const v=mm(b,p=='O'?'X':'O');b[i]=null;best=p=='O'?Math.max(best,v):Math.min(best,v)}return best}
+function cpu(){let bi=-1,bv=-99;const free=g.map((v,i)=>v?null:i).filter(v=>v!==null);
+ if(Math.random()<.15){bi=free[Math.random()*free.length|0]}else for(const i of free){g[i]='O';const v=mm(g,'X');g[i]=null;if(v>bv){bv=v;bi=i}}play(bi)}
+function play(i){if(over||g[i])return;g[i]=turn;turn=turn=='X'?'O':'X';draw();check();if(!over&&vsCpu&&turn=='O')setTimeout(cpu,350)}
+function check(){const w=win(g);if(w){over=true;sc[g[w[0]]]++;w.forEach(i=>cells[i].classList.add('w'));hud(g[w[0]]=='X'?(vsCpu?'Hai vinto!':'Vince X'):(vsCpu?'Vince il computer':'Vince O'))}
+ else if(g.every(Boolean)){over=true;sc.P++;hud('Pareggio')}else hud('Tocca a '+(turn=='X'?'X':'O'));document.getElementById('score').textContent='X '+sc.X+'  -  O '+sc.O+'  -  pareggi '+sc.P}
+function hud(t){document.getElementById('hud').textContent=t}
+const b=document.getElementById('b'),cells=[];for(let i=0;i<9;i++){const c=document.createElement('div');c.className='c';c.onclick=()=>{if(!(vsCpu&&turn=='O'))play(i)};b.appendChild(c);cells.push(c)}
+function draw(){g.forEach((v,i)=>cells[i].innerHTML=v=='X'?X:v=='O'?O:'')}
+function reset(){g=Array(9).fill(null);turn='X';over=false;cells.forEach(c=>c.classList.remove('w'));draw();check()}
+document.getElementById('new').onclick=reset;
+document.getElementById('cpu').onclick=()=>{vsCpu=true;cpuB();reset()};document.getElementById('duo').onclick=()=>{vsCpu=false;cpuB();reset()};
+function cpuB(){document.getElementById('cpu').className=vsCpu?'on':'';document.getElementById('duo').className=vsCpu?'':'on'}
+reset();
+</script></body></html>

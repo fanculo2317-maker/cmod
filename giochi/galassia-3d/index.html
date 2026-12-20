@@ -1,0 +1,48 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="style.css"><title>Galassia 3D</title>
+<style>canvas{background:#050a18}</style></head><body>
+<div id="hud"></div><div id="msg">Premi spazio per partire</div><canvas id="c" width="960" height="600"></canvas>
+<script>
+// Motore 3D fatto a mano: proiezione prospettica, cubi con facce ombreggiate ordinate per profondità.
+const c=document.getElementById('c'),x=c.getContext('2d'),W=c.width,H=c.height,F=520;
+function fit(){const s=Math.min((innerWidth-20)/W,(innerHeight-60)/H);c.style.width=W*s+'px';c.style.height=H*s+'px';c.style.marginTop='44px'}addEventListener('resize',fit);fit();
+let ship,objs,stars,speed,dist,pts,best=+localStorage.best||0,run=false,dead=false,keys={},t=0;
+const R=(a,b)=>a+Math.random()*(b-a);
+function reset(){ship={x:0,y:0,vx:0,vy:0,roll:0};objs=[];speed=0.9;dist=0;pts=0;dead=false;stars=[];for(let i=0;i<300;i++)stars.push({x:R(-60,60),y:R(-40,40),z:R(1,120)})}
+reset();
+addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=1;if(e.key==' '){if(dead)reset();run=true;document.getElementById('msg').textContent=''}});
+addEventListener('keyup',e=>keys[e.key.toLowerCase()]=0);
+function proj(p){const z=p.z;if(z<=0.5)return null;return{x:W/2+(p.x-ship.x*0.6)*F/z,y:H/2+(p.y-ship.y*0.6)*F/z,z}}
+const CUBE=[[-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1],[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]];
+const FACES=[[0,1,2,3,-1,0,0,-1],[4,5,6,7,1,0,0,1],[0,1,5,4,-1,0,-1,0],[3,2,6,7,1,0,1,0],[0,3,7,4,-1,-1,0,0],[1,2,6,5,1,1,0,0]];
+function rot(v,a,b){let[px,py,pz]=v;let y=py*Math.cos(a)-pz*Math.sin(a),z=py*Math.sin(a)+pz*Math.cos(a);py=y;pz=z;
+ let X=px*Math.cos(b)+pz*Math.sin(b);z=-px*Math.sin(b)+pz*Math.cos(b);return[X,py,z]}
+function spawn(){const gem=Math.random()<.22;objs.push({h:[270,320,30,150,210][Math.random()*5|0],x:R(-9,9),y:R(-6,6),z:110,s:gem?.7:R(1,2.2),gem,a:R(0,6),b:R(0,6),va:R(-.04,.04),vb:R(-.04,.04)})}
+function update(){t++;if(!run||dead)return;
+ const ax=(keys.arrowright||keys.d?1:0)-(keys.arrowleft||keys.a?1:0),ay=(keys.arrowdown||keys.s?1:0)-(keys.arrowup||keys.w?1:0);
+ ship.vx=(ship.vx+ax*.06)*.9;ship.vy=(ship.vy+ay*.06)*.9;ship.x=Math.max(-9,Math.min(9,ship.x+ship.vx));ship.y=Math.max(-6,Math.min(6,ship.y+ship.vy));ship.roll=ship.vx*0.8;
+ speed+=0.0006;dist+=speed;if(t%Math.max(8,28-(speed*6|0))==0)spawn();
+ for(const s of stars){s.z-=speed*1.4;if(s.z<1){s.z=120;s.x=R(-60,60);s.y=R(-40,40)}}
+ for(const o of objs){o.z-=speed;o.a+=o.va;o.b+=o.vb;
+  if(o.z<4&&o.z>1.5&&Math.abs(o.x-ship.x)<o.s+.6&&Math.abs(o.y-ship.y)<o.s+.4){if(o.gem){pts+=10;o.z=-1}else{dead=true;if(pts+(dist/10|0)>best){best=pts+(dist/10|0);localStorage.best=best}
+   document.getElementById('msg').textContent='Schianto! Punti '+(pts+(dist/10|0))+' - spazio per riprovare'}}}
+ objs=objs.filter(o=>o.z>0.6)}
+function draw(){x.fillStyle='#050a18';x.fillRect(0,0,W,H);
+ for(const s of stars){const p=proj(s);if(!p)continue;const r=Math.max(.5,3-p.z/40);x.fillStyle='rgba(200,225,255,'+Math.min(1,1.4-s.z/100)+')';x.fillRect(p.x,p.y,r,r)}
+ x.strokeStyle='#1e7ff044';for(let i=-1;i<=1;i+=2)for(let z=2;z<120;z+=8){const a=proj({x:i*12,y:8,z}),b=proj({x:i*12,y:8,z:z+4});if(a&&b){x.beginPath();x.moveTo(a.x,a.y);x.lineTo(b.x,b.y);x.stroke()}}
+ const polys=[];const light=[.3,-.6,-.7];
+ for(const o of objs){const vs=CUBE.map(v=>{const r=rot(v,o.a,o.b);return{x:o.x+r[0]*o.s,y:o.y+r[1]*o.s,z:o.z+r[2]*o.s}});
+  for(const f of FACES){const pts2=f.slice(0,4).map(i=>proj(vs[i]));if(pts2.some(p=>!p))continue;
+   const n=rot([f[5],f[6],f[7]].map(Number).map((v,i)=>[f[5],f[6],f[7]][i]),o.a,o.b);
+   const cross=(pts2[1].x-pts2[0].x)*(pts2[2].y-pts2[0].y)-(pts2[1].y-pts2[0].y)*(pts2[2].x-pts2[0].x);
+   const lum=Math.max(.25,-(n[0]*light[0]+n[1]*light[1]+n[2]*light[2]));const z=f.slice(0,4).reduce((a,i)=>a+vs[i].z,0)/4;
+   polys.push({p:pts2,z,col:o.gem?`hsl(190,95%,${35+lum*35|0}%)`:`hsl(${o.h},80%,${22+lum*40|0}%)`,fog:Math.min(1,o.z/110)})}}
+ polys.sort((a,b)=>b.z-a.z);
+ for(const q of polys){x.beginPath();q.p.forEach((p,i)=>i?x.lineTo(p.x,p.y):x.moveTo(p.x,p.y));x.closePath();x.globalAlpha=1-q.fog*.7;x.fillStyle=q.col;x.fill();x.strokeStyle='#1e7ff0';x.lineWidth=1;x.stroke();x.globalAlpha=1}
+ // astronave
+ x.save();x.translate(W/2+ship.x*14,H-110+ship.y*8);x.rotate(ship.roll);x.shadowColor='#1e90ff';x.shadowBlur=20;
+ x.fillStyle='#e8f1ff';x.beginPath();x.moveTo(0,-26);x.lineTo(34,16);x.lineTo(0,6);x.lineTo(-34,16);x.closePath();x.fill();
+ x.fillStyle='#1e7ff0';x.beginPath();x.moveTo(0,-14);x.lineTo(8,4);x.lineTo(-8,4);x.closePath();x.fill();
+ x.fillStyle=t%6<3?'#7fc2ff':'#ffffff';x.fillRect(-6,8,12,6+Math.random()*8);x.restore();
+ document.getElementById('hud').textContent='Punti '+(pts+(dist/10|0))+'   Record '+best+'   Velocità '+speed.toFixed(1)}
+(function loop(){update();draw();requestAnimationFrame(loop)})();
+</script></body></html>

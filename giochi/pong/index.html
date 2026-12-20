@@ -1,0 +1,21 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="style.css"><title>Pong</title></head><body>
+<div id="hud">0 - 0</div><div id="msg">Clicca per iniziare</div><canvas id="c" width="900" height="560"></canvas>
+<script>
+const c=document.getElementById('c'),x=c.getContext('2d'),W=c.width,H=c.height,PH=90;let p={y:H/2},a={y:H/2},b,sp=0,sa=0,run=false,keys={};
+function fit(){const s=Math.min((innerWidth-20)/W,(innerHeight-60)/H);c.style.width=W*s+'px';c.style.height=H*s+'px';c.style.marginTop='44px'}addEventListener('resize',fit);fit();
+function ball(d){b={x:W/2,y:H/2,vx:6*d,vy:(Math.random()*6-3)}}ball(1);
+c.addEventListener('mousemove',e=>{const r=c.getBoundingClientRect();p.y=(e.clientY-r.top)*H/r.height});
+addEventListener('keydown',e=>keys[e.key]=1);addEventListener('keyup',e=>keys[e.key]=0);
+addEventListener('click',()=>{if(!run){run=true;if(sp>=7||sa>=7){sp=sa=0}msg('')}});
+function msg(t){document.getElementById('msg').textContent=t}
+function upd(){if(keys.w||keys.ArrowUp)p.y-=8;if(keys.s||keys.ArrowDown)p.y+=8;p.y=Math.max(PH/2,Math.min(H-PH/2,p.y));
+ if(!run)return;a.y+=Math.max(-5.2,Math.min(5.2,b.y-a.y));b.x+=b.vx;b.y+=b.vy;if(b.y<8||b.y>H-8)b.vy*=-1;
+ if(b.x<40&&b.x>24&&Math.abs(b.y-p.y)<PH/2+8){b.vx=Math.abs(b.vx)*1.05;b.vy+=(b.y-p.y)/12}
+ if(b.x>W-40&&b.x<W-24&&Math.abs(b.y-a.y)<PH/2+8){b.vx=-Math.abs(b.vx)*1.05;b.vy+=(b.y-a.y)/12}
+ if(b.x<0){sa++;ball(1)}if(b.x>W){sp++;ball(-1)}document.getElementById('hud').textContent=sp+' - '+sa;
+ if(sp>=7||sa>=7){run=false;msg(sp>=7?'Hai vinto! Clicca per rigiocare':'Ha vinto il computer. Clicca per rigiocare')}}
+function draw(){x.fillStyle='#0a1222';x.fillRect(0,0,W,H);x.setLineDash([12,12]);x.strokeStyle='#1e3a66';x.beginPath();x.moveTo(W/2,0);x.lineTo(W/2,H);x.stroke();x.setLineDash([]);
+ x.shadowColor='#1e90ff';x.shadowBlur=18;x.shadowColor='#06b6d4';x.fillStyle='#06b6d4';x.fillRect(24,p.y-PH/2,14,PH);x.shadowColor='#ec4899';x.fillStyle='#ec4899';x.fillRect(W-38,a.y-PH/2,14,PH);
+ x.shadowColor='#f59e0b';x.fillStyle='#fbbf24';x.beginPath();x.arc(b.x,b.y,9,0,7);x.fill();x.shadowBlur=0}
+(function loop(){upd();draw();requestAnimationFrame(loop)})();
+</script></body></html>

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><title>Mega Città</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;font-family:"Segoe UI",Arial,sans-serif;background:#87ceeb;user-select:none}
+canvas{display:block}
+#load{position:fixed;inset:0;background:linear-gradient(135deg,#1e7ff0,#8b5cf6,#ec4899);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;z-index:50}
+#load h1{font-size:64px;margin:0 0 10px;text-shadow:0 6px 30px #0006}#bar{width:420px;height:16px;background:#ffffff44;border-radius:10px;overflow:hidden}#bar div{height:100%;width:0;background:#fff;transition:width .2s}
+#hud{position:fixed;top:12px;left:12px;display:flex;flex-direction:column;gap:8px;z-index:5}
+.pill{background:rgba(15,23,42,.72);color:#fff;padding:8px 14px;border-radius:14px;font-weight:700;font-size:17px;backdrop-filter:blur(4px)}
+#energy{width:180px;height:10px;background:#ffffff33;border-radius:6px;overflow:hidden;margin-top:4px}#energy div{height:100%;background:linear-gradient(90deg,#ef4444,#f59e0b,#10b981)}
+#job{max-width:330px;font-weight:600;font-size:15px}
+#mini{position:fixed;top:12px;right:12px;width:220px;height:220px;border-radius:50%;border:4px solid #fff;box-shadow:0 6px 24px #0005;z-index:5;background:#0f172a}
+#prompt{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#fff;color:#1e1b4b;padding:10px 20px;border-radius:14px;font-weight:700;font-size:18px;display:none;z-index:6;box-shadow:0 6px 24px #0004}
+#talk{position:fixed;left:50%;bottom:150px;transform:translateX(-50%);background:#fff;color:#1e1b4b;padding:12px 22px;border-radius:16px;font-size:18px;display:none;z-index:6;max-width:520px;text-align:center;box-shadow:0 6px 24px #0004}
+#inv{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:6px;z-index:5}
+.slot{min-width:64px;background:rgba(15,23,42,.72);color:#fff;border-radius:12px;padding:6px 10px;font-size:13px;text-align:center;cursor:pointer;border:2px solid transparent}.slot:hover{border-color:#fbbf24}.slot b{display:block;font-size:15px}
+#panel{position:fixed;inset:0;background:#0f172a99;display:none;align-items:center;justify-content:center;z-index:20}
+#panel .box{background:#fff;border-radius:22px;padding:24px 28px;width:min(720px,92vw);max-height:86vh;overflow:auto;box-shadow:0 20px 60px #0007}
+#panel h2{margin:0 0 6px;font-size:28px;background:linear-gradient(90deg,#1e7ff0,#8b5cf6,#ec4899);-webkit-background-clip:text;background-clip:text;color:transparent}
+.items{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:12px}
+.it{border:2px solid #e2e8f0;border-radius:14px;padding:12px;cursor:pointer;text-align:center;background:#f8fafc}.it:hover{border-color:#8b5cf6;transform:translateY(-2px)}
+.it .n{font-weight:800;font-size:16px}.it .p{color:#059669;font-weight:800}.it .d{font-size:12px;color:#64748b}.it.no{opacity:.45}
+.close{float:right;border:none;background:#8b5cf6;color:#fff;font-weight:700;border-radius:10px;padding:8px 16px;cursor:pointer}
+#help{position:fixed;bottom:14px;right:12px;color:#fff;font-size:12px;background:rgba(15,23,42,.6);padding:6px 10px;border-radius:10px;z-index:5;line-height:1.5}
+#arrow{position:fixed;top:80px;left:50%;width:46px;height:46px;margin-left:-23px;z-index:5;display:none;filter:drop-shadow(0 3px 6px #0006)}
+</style>
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
+</head><body>
+<div id="load"><h1>Mega Città</h1><p id="ltxt">Costruisco la città...</p><div id="bar"><div></div></div></div>
+<div id="hud"><div class="pill" id="money"></div><div class="pill">Energia<div id="energy"><div></div></div></div><div class="pill" id="clock"></div><div class="pill" id="job"></div></div>
+<canvas id="mini" width="220" height="220"></canvas>
+<svg id="arrow" viewBox="0 0 40 40"><path d="M20 3 L35 34 L20 26 L5 34 Z" fill="#fbbf24" stroke="#fff" stroke-width="2"/></svg>
+<div id="prompt"></div><div id="talk"></div><div id="inv"></div>
+<div id="panel"><div class="box" id="pbox"></div></div>
+<div id="help">WASD/frecce: muoversi · Shift: correre · Spazio: salto · E: parla/entra/auto · M: mappa grande · 1-6: mangia</div>
+<script type="module" src="game.js"></script>
+</body></html>
