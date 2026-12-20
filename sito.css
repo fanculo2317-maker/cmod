@@ -37,3 +37,4 @@ body.touch .pad{display:grid}
 #dpad .u{grid-area:1/2}#dpad .l{grid-area:2/1}#dpad .r{grid-area:2/3}#dpad .d{grid-area:3/2}
 #abtn{right:14px;grid-template-columns:repeat(2,62px)}
 body.nopad .pad{display:none!important}
+@media (max-width:480px){.bar #back{font-size:0;padding:8px 12px}.bar #back::before{content:"←";font-size:16px}.bar .dl2{font-size:12px;padding:8px}}
