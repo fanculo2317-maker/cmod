@@ -38,3 +38,5 @@ body.touch .pad{display:grid}
 #abtn{right:14px;grid-template-columns:repeat(2,62px)}
 body.nopad .pad{display:none!important}
 @media (max-width:480px){.bar #back{font-size:0;padding:8px 12px}.bar #back::before{content:"←";font-size:16px}.bar .dl2{font-size:12px;padding:8px}}
+
+footer a.cred{font-weight:800;color:var(--ink);text-decoration:underline;text-underline-offset:3px;padding:2px 6px;border-radius:8px}footer a.cred:hover,footer a.cred:focus-visible{background:#1e7ff01a;color:var(--blue);outline:2px solid var(--blue)}
